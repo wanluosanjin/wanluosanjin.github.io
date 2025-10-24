@@ -18,29 +18,28 @@
         <button @click="count++">Count is: {{ count }}</button>
     </template>
     <div id="app">{{ message }}</div>
-
-<script>
-  const { createApp, ref } = Vue
-
-  createApp({
-    setup() {
-      const message = ref('Hello vue!')
-      return {
-        message
-      }
-    }
-  }).mount('#app')
-</script>
-  </body>
-  <script type="module" setup>
-    import { ref } from 'vue'
-    const count = ref(0)
-    </script>
     
+<script src="https://giscus.app/client.js"
+        data-repo="wanluosanjin/wanluosanjin.github.io"
+        data-repo-id="R_kgDOK4TMaw"
+        data-category="Announcements"
+        data-category-id="DIC_kwDOK4TMa84CxBgU"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="1"
+        data-input-position="top"
+        data-theme="dark_high_contrast"
+        data-lang="zh-CN"
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async>
+</script>
     
     <style scoped>
     button {
       font-weight: bold;
     }
     </style>
+
 </html>
