@@ -14,32 +14,59 @@
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
   </head>
   <body>
+    <script setup>
+    import { ref, watch } from 'vue'
+
+    const question = ref('')
+    const answer = ref('Questions usually contain a question mark. ;-)')
+    const loading = ref(false)
+
+    // watch works directly on a ref
+    watch(question, async (newQuestion, oldQuestion) => {
+      if (newQuestion.includes('?')) {
+        loading.value = true
+        answer.value = 'Thinking...'
+        try {
+          const res = await fetch('https://yesno.wtf/api')
+          answer.value = (await res.json()).answer
+        } catch (error) {
+          answer.value = 'Error! Could not reach the API. ' + error
+        } finally {
+          loading.value = false
+        }
+      }
+    })
+    </script>
+
     <template>
-        <button @click="count++">Count is: {{ count }}</button>
+      <p>
+        Ask a yes/no question:
+        <input v-model="question" :disabled="loading" />
+      </p>
+      <p>{{ answer }}</p>
     </template>
-    <div id="app">{{ message }}</div>
-    
-<script src="https://giscus.app/client.js"
-        data-repo="wanluosanjin/wanluosanjin.github.io"
-        data-repo-id="R_kgDOK4TMaw"
-        data-category="Announcements"
-        data-category-id="DIC_kwDOK4TMa84CxBgU"
-        data-mapping="pathname"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="1"
-        data-input-position="top"
-        data-theme="dark_high_contrast"
-        data-lang="zh-CN"
-        data-loading="lazy"
-        crossorigin="anonymous"
-        async>
-</script>
-    
+    <script src="https://giscus.app/client.js"
+            data-repo="wanluosanjin/wanluosanjin.github.io"
+            data-repo-id="R_kgDOK4TMaw"
+            data-category="Announcements"
+            data-category-id="DIC_kwDOK4TMa84CxBgU"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="1"
+            data-input-position="top"
+            data-theme="dark_high_contrast"
+            data-lang="zh-CN"
+            data-loading="lazy"
+            crossorigin="anonymous"
+            async>
+    </script>
+            
     <style scoped>
     button {
       font-weight: bold;
     }
     </style>
 
+  </body>
 </html>
