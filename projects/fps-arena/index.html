@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>霓虹竞技场 · 3D FPS | wanluosanjin</title>
+    <meta
+      name="description"
+      content="基于 Three.js 打造的浏览器 3D 第一人称射击游戏，支持波次对抗、鼠标锁定、掩体战术与实时合成音效。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/css/style.css" />
+    <link rel="stylesheet" href="../../assets/css/settings.css" />
+    <link rel="stylesheet" href="fps.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="nav-inner">
+        <a href="../../" class="btn-back">← 返回主页</a>
+        <nav class="nav-links" aria-label="页面导航">
+          <a href="#game-area">游玩区域</a>
+          <a href="#comments">评论区</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="project-page-header">
+        <div>
+          <h1>霓虹竞技场 · 3D FPS</h1>
+          <p>浏览器第一人称 3D 射击小游戏 · 击毁来袭的霓虹无人机，挑战更高波次与分数。</p>
+        </div>
+        <div class="project-tags">
+          <span class="tag">Three.js</span>
+          <span class="tag">Pointer Lock</span>
+          <span class="tag">Web Audio API</span>
+        </div>
+      </section>
+
+      <section id="game-area" class="game-section">
+        <div id="game-wrapper" class="game-wrapper">
+          <canvas id="game-canvas"></canvas>
+          <div id="damage-flash" class="damage-flash"></div>
+
+          <!-- HUD -->
+          <div class="hud">
+            <div class="hud-top">
+              <div class="hud-stats">
+                <div class="hud-pill">
+                  <span class="hud-pill-label">波次</span>
+                  <span id="hud-wave" class="hud-pill-value hud-pill-value--accent">1</span>
+                </div>
+                <div class="hud-pill">
+                  <span class="hud-pill-label">剩余敌人</span>
+                  <span id="hud-enemies" class="hud-pill-value">0</span>
+                </div>
+                <div class="hud-pill">
+                  <span class="hud-pill-label">得分</span>
+                  <span id="hud-score" class="hud-pill-value">0</span>
+                </div>
+                <div class="hud-pill">
+                  <span class="hud-pill-label">最高分</span>
+                  <span id="hud-best" class="hud-pill-value">0</span>
+                </div>
+              </div>
+              <div class="hud-actions">
+                <button id="btn-mute" class="hud-btn" type="button">音效: 开</button>
+                <button id="btn-fullscreen" class="hud-btn" type="button">全屏</button>
+              </div>
+            </div>
+
+            <div id="wave-banner" class="wave-banner">WAVE 1</div>
+
+            <div class="crosshair" aria-hidden="true">
+              <div class="crosshair-dot"></div>
+            </div>
+            <div id="hitmarker" class="hitmarker" aria-hidden="true"></div>
+
+            <div class="hud-bottom">
+              <div class="health-box">
+                <div class="health-header">
+                  <span>护盾 / 生命</span>
+                  <strong id="hud-hp-text">100 / 100</strong>
+                </div>
+                <div class="health-bar-track">
+                  <div id="hud-hp-fill" class="health-bar-fill"></div>
+                </div>
+              </div>
+
+              <div id="ammo-box" class="ammo-box">
+                <div class="ammo-label">脉冲弹匣</div>
+                <div class="ammo-count">
+                  <strong id="hud-ammo">24</strong>
+                  <span>/ 24</span>
+                </div>
+                <div class="ammo-reloading">装弹中...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Start Overlay -->
+          <div id="overlay-start" class="game-overlay">
+            <div class="overlay-card">
+              <span class="overlay-badge">3D FIRST-PERSON SHOOTER</span>
+              <h2>准备进入竞技场</h2>
+              <p>点击下方按钮锁定鼠标视角并开始战斗，随时按 ESC 退出锁定并暂停。</p>
+              <div class="controls-mini">
+                <div><kbd>W A S D</kbd>移动</div>
+                <div><kbd>鼠标</kbd>瞄准 / 左键射击</div>
+                <div><kbd>Space</kbd>跳跃</div>
+                <div><kbd>Shift</kbd>冲刺 · <kbd>R</kbd>换弹</div>
+              </div>
+              <button id="btn-start" class="btn-primary" type="button">开始游戏</button>
+            </div>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div id="overlay-pause" class="game-overlay hidden">
+            <div class="overlay-card">
+              <span class="overlay-badge">已暂停</span>
+              <h2>游戏已暂停</h2>
+              <p>点击继续游戏以重新锁定鼠标视角，或向下滚动查看评论区。</p>
+              <button id="btn-resume" class="btn-primary" type="button">继续游戏</button>
+              <button id="btn-restart-pause" class="btn-secondary" type="button">重新开始</button>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div id="overlay-gameover" class="game-overlay hidden">
+            <div class="overlay-card">
+              <span class="overlay-badge" style="color: #fb7185; border-color: rgba(244,63,94,0.45); background: rgba(244,63,94,0.14);">战斗结束</span>
+              <h2>护盾耗尽</h2>
+              <p>干得漂亮！你可以再来一局，或在下方评论区留下你的最高分。</p>
+              <div class="result-grid">
+                <div class="result-item">
+                  <span>最终得分</span>
+                  <strong id="final-score">0</strong>
+                </div>
+                <div class="result-item">
+                  <span>到达波次</span>
+                  <strong id="final-wave">1</strong>
+                </div>
+                <div class="result-item">
+                  <span>历史最高</span>
+                  <strong id="final-best">0</strong>
+                </div>
+              </div>
+              <button id="btn-restart" class="btn-primary" type="button">再来一局</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <h3>操作说明</h3>
+            <ul>
+              <li><strong>WASD</strong> 控制前后左右移动，<strong>Shift</strong> 冲刺，<strong>Space</strong> 跳跃。</li>
+              <li><strong>鼠标移动</strong> 控制第一人称视角，<strong>鼠标左键</strong> 发射脉冲激光（支持长按连射）。</li>
+              <li><strong>R</strong> 手动换弹，<strong>ESC</strong> 暂停并释放鼠标指针。</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>玩法提示</h3>
+            <ul>
+              <li>善用场内发光掩体躲避敌方红色等离子弹。</li>
+              <li>第 2 波起会出现高生命值的重装单位，击败可获得更高分数。</li>
+              <li>每清除一波敌人都会自动恢复 <strong>+25 HP</strong>。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="comments" class="comments-section">
+        <div class="section-header">
+          <h2 class="section-title">作品评论区</h2>
+          <span class="section-subtitle">欢迎反馈 Bug、分享最高分或提出改进建议</span>
+        </div>
+        <div class="comments-card">
+          <p class="comments-hint">
+            本评论区独立关联当前成果物页面，使用 GitHub 账号登录后即可留言。
+          </p>
+          <div id="giscus-container"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <a href="../../">← 返回主页</a> · © <span id="year"></span> wanluosanjin
+      </p>
+    </footer>
+
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+    <script src="../../assets/js/settings.js"></script>
+    <script type="module" src="game.js"></script>
+    <script src="../../assets/js/comments.js"></script>
+  </body>
+</html>
